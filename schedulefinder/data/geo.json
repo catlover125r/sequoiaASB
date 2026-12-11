@@ -1,0 +1,55 @@
+{
+  "_comment": "GPS calibration for floor1.png only (floor2.png is a different scale/crop, and GPS can't tell floors apart anyway). A full 2D affine fit (least squares over all points below) to normalized map x/y -- this also captures the campus map's rotation relative to true north, which a naive 2-point axis-aligned interpolation cannot. Residuals across all 6 points are within ~8px on a 1700x2200 image. If floor1.png is ever replaced, re-derive: get each point's real lat/lng, find its exact pixel corner in the new image (pixel-edge-detection on the room outline, not eyeballing), normalize by image width/height, then redo the least-squares fit (see scripts/).",
+  "points": [
+    {
+      "label": "B-9, top-left corner",
+      "lat": 37.484091146992554,
+      "lng": -122.23945265416872,
+      "x": 0.0659,
+      "y": 0.1286
+    },
+    {
+      "label": "Gym 2, bottom-right corner",
+      "lat": 37.484189135344124,
+      "lng": -122.23574926146121,
+      "x": 0.9276,
+      "y": 0.75
+    },
+    {
+      "label": "M-1, bottom-left corner",
+      "lat": 37.484932251559634,
+      "lng": -122.23807716815772,
+      "x": 0.6088,
+      "y": 0.1777
+    },
+    {
+      "label": "Room 133, top-left corner",
+      "lat": 37.48471073790398,
+      "lng": -122.2380455634529,
+      "x": 0.5571,
+      "y": 0.2336
+    },
+    {
+      "label": "Room 119, top-right corner",
+      "lat": 37.48518720131054,
+      "lng": -122.23742931583976,
+      "x": 0.8312,
+      "y": 0.2309
+    },
+    {
+      "label": "PE3, top-left corner",
+      "lat": 37.4838727467521,
+      "lng": -122.23730290675681,
+      "x": 0.4841,
+      "y": 0.545
+    }
+  ],
+  "transform": {
+    "ax": 282.8879713768667,
+    "bx": 225.29642232446196,
+    "cx": 16936.37685443933,
+    "ay": -223.72129928067469,
+    "by": 173.39945518582064,
+    "cy": 29582.371182108334
+  }
+}

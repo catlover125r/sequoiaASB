@@ -1,0 +1,280 @@
+:root {
+  color-scheme: light;
+  --bg: #f9f9f7;
+  --surface: #fcfcfb;
+  --text: #0b0b0b;
+  --text-dim: #52514e;
+  --text-muted: #898781;
+  --border: rgba(11, 11, 11, 0.10);
+  --grid: #e1e0d9;
+  --baseline: #c3c2b7;
+  --floor1: #7c3aed;
+  --floor1-dim: #ede4fc;
+  --floor2: #64748b;
+  --floor2-dim: #e7eaee;
+  --accent: #2a78d6;
+  --now-ring: #16a34a;
+  --radius: 12px;
+}
+
+/* Light mode only, on purpose -- this app always uses the light palette
+   above regardless of the visitor's system/browser dark-mode setting. */
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+.screen { min-height: 100dvh; display: flex; flex-direction: column; }
+.screen[hidden] { display: none; }
+
+/* ---------- Search screen ---------- */
+.hero { padding: 2.2rem 1.25rem 1rem; text-align: center; }
+.hero h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
+.hero-highlight { margin: 0.15rem 0 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; color: var(--floor1); }
+.hero-sub { margin: 0.35rem 0 0; color: var(--text-dim); font-size: 0.85rem; line-height: 1.5; }
+
+.search-box { padding: 0.5rem 1.25rem 0; }
+#search-input {
+  width: 100%;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+#search-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hint { margin: 0.4rem 0.2rem 0; font-size: 0.78rem; color: var(--text-muted); }
+
+.enter-btn {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: none;
+  background: var(--floor1);
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.enter-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--floor1) 85%, black); }
+.enter-btn:disabled { background: var(--grid); color: var(--text-muted); cursor: not-allowed; }
+
+/* ---------- Schedule screen ---------- */
+.sched-header {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.75rem 1rem; border-bottom: 1px solid var(--border);
+  background: var(--surface); position: sticky; top: 0; z-index: 20;
+}
+.back-btn, .link-btn {
+  background: none; border: none; color: var(--accent);
+  font: inherit; font-size: 0.9rem; font-weight: 600; padding: 0.4rem 0.2rem; cursor: pointer;
+}
+.sched-who h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
+.sched-who p { margin: 0.1rem 0 0; font-size: 0.78rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.map-section {
+  position: sticky; top: var(--header-h, 60px); z-index: 10;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.floor-tabs { display: flex; gap: 0.4rem; padding: 0.5rem 0.75rem 0; }
+.floor-tabs[hidden] { display: none; }
+.floor-tab {
+  flex: 1; padding: 0.5rem; border-radius: 9px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-dim); font: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+}
+.floor-tab:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.floor-tab[aria-selected="true"] { background: var(--floor1-dim); border-color: var(--floor1); color: var(--floor1); }
+.floor-tab[aria-selected="true"]:hover { background: var(--floor1-dim); }
+.floor-tab[data-floor="2"][aria-selected="true"] { background: var(--floor2-dim); border-color: var(--floor2); color: var(--floor2); }
+.floor-tab[data-floor="2"][aria-selected="true"]:hover { background: var(--floor2-dim); }
+
+.map-viewport {
+  position: relative;
+  width: 100%;
+  height: 40vh;
+  overflow: hidden;
+  touch-action: none;
+  background: var(--grid);
+}
+
+.map-legend { margin: 0; padding: 0.35rem 0.75rem 0.5rem; font-size: 0.72rem; color: var(--text-muted); }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.3rem; vertical-align: middle; }
+.legend-floor1 { background: var(--floor1); }
+.legend-floor2 { background: var(--floor2); }
+
+.stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+/* Dots normally counter-scale by var(--inv-scale) to stay a constant screen
+   size (see .dot-visual below). During a programmatic jump (focusOn/
+   fitToContain/double-tap -- MapStage._animate()) that counter-scale is
+   turned OFF instead of also being transitioned: two independent CSS
+   transitions (the stage's scale going one way, the dot's counter-scale
+   going the other) don't reliably cancel out at every point mid-transition,
+   only at the two endpoints -- when the start and end zoom levels are far
+   apart the mismatch briefly inflates dots to many times their size, a huge
+   blown-up blob flashing on screen. Letting dots scale WITH the map during
+   the animation (like a normal map pin) has no such mismatch since there's
+   nothing independent to go out of sync; they snap to their fixed on-screen
+   size the instant the jump settles. Live pinch/drag never animates at all,
+   see MapStage._animate().
+*/
+.stage.jump-animating .dot-visual,
+.stage.jump-animating .you-here-dot { transform: none; }
+.stage img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+
+.dot { position: absolute; width: 0; height: 0; }
+.dot-visual {
+  position: absolute; left: 0; top: 0;
+  min-width: 30px; height: 30px; padding: 0 6px; margin-left: -15px; margin-top: -15px;
+  border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; color: #fff;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  transform: scale(var(--inv-scale, 1));
+  transform-origin: center;
+  white-space: nowrap;
+}
+.dot-floor-1 { background: var(--floor1); }
+.dot-floor-2 { background: var(--floor2); }
+.dot-current { box-shadow: 0 0 0 3px var(--now-ring), 0 1px 4px rgba(0,0,0,0.45); }
+.dot-estimated { outline: 2px dashed #f59e0b; outline-offset: 2px; }
+.dot-selected { animation: dot-pop 0.5s ease; }
+@keyframes dot-pop {
+  0% { filter: brightness(1); }
+  30% { filter: brightness(1.6); }
+  100% { filter: brightness(1); }
+}
+
+/* Glides between GPS updates instead of snapping (paired with the smoothing
+   in app.js's startLocate). A brand-new marker's first placement doesn't
+   animate -- transitions only fire on a change to an already-rendered
+   element's style, not on the value it's first created with. */
+.you-here-wrap { position: absolute; width: 0; height: 0; z-index: 6; transition: left 900ms linear, top 900ms linear; }
+.you-here-dot {
+  position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin-left: -9px; margin-top: -9px;
+  border-radius: 50%; background: #2a78d6; border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgba(42, 120, 214, 0.35), 0 1px 4px rgba(0, 0, 0, 0.4);
+  transform: scale(var(--inv-scale, 1));
+  transform-origin: center;
+}
+.you-here-dot::after {
+  content: ""; position: absolute; inset: -14px; border-radius: 50%;
+  background: rgba(42, 120, 214, 0.28);
+  animation: you-here-pulse 2s ease-out infinite;
+}
+@keyframes you-here-pulse {
+  0% { transform: scale(0.5); opacity: 0.8; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+.locate-btn {
+  position: absolute; right: 12px; bottom: 12px; z-index: 15;
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-dim); cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+.locate-btn svg { width: 22px; height: 22px; }
+.locate-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.locate-btn[hidden] { display: none; }
+
+.locate-status {
+  position: absolute; right: 12px; bottom: 60px; z-index: 15;
+  max-width: 200px; padding: 0.4rem 0.65rem; border-radius: 8px;
+  background: var(--text); color: var(--surface);
+  font-size: 0.75rem; line-height: 1.3;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.locate-status[hidden] { display: none; }
+
+/* ---------- Period cards ---------- */
+.period-list { list-style: none; margin: 0; padding: 0.75rem 1rem 3rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.period-card {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.75rem 0.9rem; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border);
+  text-align: left; width: 100%; cursor: pointer; color: var(--text); font: inherit;
+}
+.period-card:hover { background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.period-card.is-now { border-color: var(--now-ring); box-shadow: 0 0 0 1.5px var(--now-ring); }
+.period-badge {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 0.95rem; font-variant-numeric: tabular-nums;
+}
+.period-badge.floor-1 { background: var(--floor1); }
+.period-badge.floor-2 { background: var(--floor2); }
+.period-badge.no-map { background: var(--text-muted); }
+.period-body { flex: 1; min-width: 0; }
+.period-course { font-weight: 600; font-size: 0.95rem; margin: 0 0 0.15rem; }
+.period-sub { margin: 0; font-size: 0.82rem; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 0.1rem 0.5rem; }
+.period-time { flex: none; font-size: 0.78rem; color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.now-pill {
+  display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px;
+  background: var(--now-ring); color: #fff; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.no-map-note { color: var(--text-muted); font-style: italic; }
+
+#not-found { align-items: center; justify-content: center; text-align: center; padding: 2rem; }
+
+input::placeholder { color: var(--text-muted); }
+
+/* ---------- Calibration editor ---------- */
+.editor { min-height: 100dvh; display: flex; flex-direction: column; }
+.editor-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
+  padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--border); background: var(--surface);
+  position: sticky; top: 0; z-index: 20;
+}
+.editor-toolbar h1 { font-size: 0.95rem; font-weight: 650; margin: 0 0.5rem 0 0; white-space: nowrap; }
+.editor-toolbar label { font-size: 0.82rem; color: var(--text-dim); display: flex; align-items: center; gap: 0.3rem; }
+.editor-toolbar input[type="text"] {
+  flex: 1; min-width: 120px; padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font: inherit; font-size: 0.85rem;
+}
+.editor-toolbar button {
+  font: inherit; padding: 0.4rem 0.7rem; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.editor-toolbar button:hover { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+.editor-toolbar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.editor-toolbar button.primary:hover { background: color-mix(in srgb, var(--accent) 85%, black); }
+.editor-toolbar .count { font-size: 0.78rem; color: var(--text-muted); margin-left: auto; }
+
+.editor .map-viewport { height: 66vh; }
+
+.editor-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.75rem; overflow-y: auto; }
+.editor-chip {
+  display: flex; align-items: center; gap: 0.35rem; font: inherit;
+  padding: 0.3rem 0.55rem; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 0.78rem; cursor: pointer;
+}
+.editor-chip:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.editor-chip .dot-swatch { width: 8px; height: 8px; border-radius: 50%; }
+.editor-chip.is-estimated { border-color: #f59e0b; }
+
+.editor-export { padding: 0.75rem; border-top: 1px solid var(--border); background: var(--surface); }
+.editor-export summary { color: var(--text-dim); font-size: 0.85rem; cursor: pointer; }
+.editor-export textarea {
+  width: 100%; height: 140px; font-family: ui-monospace, monospace; font-size: 0.72rem;
+  padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  margin-top: 0.5rem;
+}

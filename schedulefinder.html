@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Schedule Finder | Sequoia ASB</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/schedulefinder/css/app.css">
+</head>
+<body>
+
+<div id="search-screen" class="screen">
+  <header class="hero">
+    <h1>Sequoia High School</h1>
+    <p class="hero-highlight">Schedule Finder</p>
+  </header>
+
+  <div class="search-box">
+    <label for="search-input" class="sr-only">Student ID</label>
+    <input id="search-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6"
+           placeholder="Student ID" aria-describedby="search-hint">
+    <p id="search-hint" class="hint">Enter the student's 6-digit ID</p>
+    <button id="enter-btn" class="enter-btn" type="button" disabled>Enter</button>
+  </div>
+</div>
+
+<div id="schedule-screen" class="screen" hidden>
+  <header class="sched-header">
+    <button id="back-btn" class="back-btn" type="button" aria-label="Back to search">&larr; Search</button>
+    <div class="sched-who">
+      <h2 id="sched-name"></h2>
+      <p id="sched-meta"></p>
+    </div>
+  </header>
+
+  <div id="map-section" class="map-section">
+    <div id="floor-tabs" class="floor-tabs" hidden>
+      <button class="floor-tab" data-floor="1" type="button">Floor 1</button>
+      <button class="floor-tab" data-floor="2" type="button">Floor 2</button>
+    </div>
+    <div id="map-viewport-1" class="map-viewport">
+      <p id="locate-status" class="locate-status" hidden></p>
+      <button id="locate-btn" class="locate-btn" type="button" aria-label="Show my location on the map" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="map-viewport-2" class="map-viewport" hidden></div>
+    <p class="map-legend"><span class="legend-dot legend-floor1"></span>Floor 1&nbsp;&nbsp;<span class="legend-dot legend-floor2"></span>Floor 2</p>
+  </div>
+
+  <ul id="period-list" class="period-list"></ul>
+</div>
+
+<div id="not-found" class="screen" hidden>
+  <p>We couldn't find that student. <button id="not-found-back" class="link-btn" type="button">Search again</button></p>
+</div>
+
+<script type="module" src="/schedulefinder/js/app.js"></script>
+</body>
+</html>
